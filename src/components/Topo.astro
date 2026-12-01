@@ -2,13 +2,22 @@
 import { Image } from 'astro:assets';
 import BotaoWhatsApp from './BotaoWhatsApp.astro';
 import logo from '../assets/img/logo.png';
+import logoClaro from '../assets/img/logo-claro.png';
 import { menu } from '../data/conteudo';
 ---
 
 <header class="topo">
   <div class="caixa topo__linha">
     <a class="topo__marca" href="#inicio">
-      <Image src={logo} alt="Arfox Sodré Advocacia, voltar ao início" width={212} densities={[1, 2]} loading="eager" />
+      <Image
+        class="marca marca--sobre-bordo"
+        src={logoClaro}
+        alt="Arfox Sodré Advocacia, voltar ao início"
+        width={212}
+        densities={[1, 2]}
+        loading="eager"
+      />
+      <Image class="marca marca--sobre-claro" src={logo} alt="" width={212} densities={[1, 2]} loading="eager" />
     </a>
 
     <button class="topo__botao-menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-botao>
@@ -26,12 +35,41 @@ import { menu } from '../data/conteudo';
 </header>
 
 <script>
+  const topo = document.querySelector<HTMLElement>('.topo');
   const botao = document.querySelector<HTMLButtonElement>('[data-menu-botao]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // Quantos pixels de rolagem levam a barra do bordô ao branco.
+  const DISTANCIA = 160;
+
+  // A barra clareia junto com a rolagem; textos e logo trocam de cor quase no meio.
+  // Parada a rolagem, ela se acomoda em bordô ou branco, para não ficar num tom
+  // intermediário em que o texto é difícil de ler.
+  let parada = 0;
+
+  const pintar = (acomodar = false) => {
+    const menuAberto = botao?.getAttribute('aria-expanded') === 'true';
+    let quanto = menuAberto ? 1 : Math.min(Math.max(window.scrollY / DISTANCIA, 0), 1);
+    if (acomodar) quanto = Math.round(quanto);
+    topo?.style.setProperty('--clareza', quanto.toFixed(3));
+    topo?.classList.toggle('topo--clara', quanto >= 0.5);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      pintar();
+      window.clearTimeout(parada);
+      parada = window.setTimeout(() => pintar(true), 180);
+    },
+    { passive: true },
+  );
+  pintar(true);
 
   const alternar = (aberto: boolean) => {
     botao?.setAttribute('aria-expanded', String(aberto));
     menu?.classList.toggle('aberto', aberto);
+    pintar(true);
   };
 
   botao?.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
@@ -45,12 +83,25 @@ import { menu } from '../data/conteudo';
 
 <style>
   .topo {
+    /* 0 = bordô (topo da página), 1 = branca (depois de rolar). O script atualiza. */
+    --clareza: 0;
+    --texto-topo: var(--creme);
+    --linha-topo: rgb(251 247 243 / 0.35);
+
     position: sticky;
     top: 0;
     z-index: 20;
-    border-bottom: 1px solid var(--linha);
-    background: rgb(251 247 243 / 0.94);
+    border-bottom: 1px solid color-mix(in srgb, var(--linha) calc(var(--clareza) * 100%), transparent);
+    background: color-mix(in srgb, rgb(251 247 243 / 0.95) calc(var(--clareza) * 100%), var(--vinho));
     backdrop-filter: blur(10px);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .topo--clara {
+    --texto-topo: var(--tinta);
+    --linha-topo: var(--linha);
   }
 
   .topo__linha {
@@ -61,9 +112,25 @@ import { menu } from '../data/conteudo';
     gap: 24px;
   }
 
-  .topo__marca img {
+  /* As duas versões do logo ficam empilhadas e se alternam. */
+  .topo__marca {
+    display: grid;
+  }
+
+  .topo__marca .marca {
+    grid-area: 1 / 1;
     width: 212px;
     height: auto;
+    transition: opacity 0.25s ease;
+  }
+
+  .marca--sobre-claro,
+  .topo--clara .marca--sobre-bordo {
+    opacity: 0;
+  }
+
+  .topo--clara .marca--sobre-claro {
+    opacity: 1;
   }
 
   .topo__menu {
@@ -81,13 +148,13 @@ import { menu } from '../data/conteudo';
   }
 
   ul a {
-    color: var(--tinta);
+    color: var(--texto-topo);
     font-size: 0.95rem;
     text-decoration: none;
+    transition: color 0.25s ease;
   }
 
   ul a:hover {
-    color: var(--terracota);
     text-decoration: underline;
     text-underline-offset: 6px;
   }
@@ -97,11 +164,18 @@ import { menu } from '../data/conteudo';
     padding: 8px 20px;
   }
 
+  /* No topo da página o botão é claro; depois da rolagem volta a ser bordô. */
+  .topo:not(.topo--clara) .topo__menu :global(.topo__cta) {
+    border-color: var(--creme);
+    background: var(--creme);
+    color: var(--vinho);
+  }
+
   .topo__botao-menu {
     display: none;
     width: 46px;
     height: 46px;
-    border: 1px solid var(--linha);
+    border: 1px solid var(--linha-topo);
     border-radius: var(--canto-menor);
     background: transparent;
     cursor: pointer;
@@ -114,7 +188,7 @@ import { menu } from '../data/conteudo';
     width: 20px;
     height: 2px;
     margin-inline: auto;
-    background: var(--vinho);
+    background: var(--texto-topo);
     content: '';
   }
 
@@ -163,7 +237,7 @@ import { menu } from '../data/conteudo';
   }
 
   @media (max-width: 420px) {
-    .topo__marca img {
+    .topo__marca .marca {
       width: 176px;
     }
   }

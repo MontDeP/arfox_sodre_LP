@@ -5,7 +5,7 @@ import { situacoes } from '../data/conteudo';
 
 <section class="faixa faixa--areia" id="situacoes">
   <div class="caixa">
-    <div class="cabecalho">
+    <div class="cabecalho" data-revelar>
       <p class="sobretitulo">Quando procurar orientação</p>
       <h2>Alguns temas do dia a dia do escritório</h2>
     </div>
@@ -13,7 +13,7 @@ import { situacoes } from '../data/conteudo';
     <ol>
       {
         situacoes.map((texto, i) => (
-          <li>
+          <li data-revelar>
             <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <p>{texto}</p>
           </li>
@@ -21,7 +21,9 @@ import { situacoes } from '../data/conteudo';
       }
     </ol>
 
-    <BotaoWhatsApp />
+    <div data-revelar>
+      <BotaoWhatsApp />
+    </div>
   </div>
 </section>
 

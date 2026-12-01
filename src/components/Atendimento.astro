@@ -5,7 +5,7 @@ import { passos } from '../data/conteudo';
 
 <section class="faixa faixa--areia" id="atendimento">
   <div class="caixa">
-    <div class="cabecalho">
+    <div class="cabecalho" data-revelar>
       <p class="sobretitulo">Atendimento</p>
       <h2>Como funciona, passo a passo</h2>
     </div>
@@ -13,7 +13,7 @@ import { passos } from '../data/conteudo';
     <ol>
       {
         passos.map((passo, i) => (
-          <li>
+          <li data-revelar>
             <span aria-hidden="true">{i + 1}</span>
             <h3>{passo.titulo}</h3>
             <p>{passo.texto}</p>
@@ -22,7 +22,9 @@ import { passos } from '../data/conteudo';
       }
     </ol>
 
-    <BotaoWhatsApp />
+    <div data-revelar>
+      <BotaoWhatsApp />
+    </div>
   </div>
 </section>
 

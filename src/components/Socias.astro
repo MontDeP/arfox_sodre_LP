@@ -6,7 +6,7 @@ import { socias } from '../data/conteudo';
 
 <section class="faixa faixa--branca" id="socias">
   <div class="caixa grade">
-    <div class="foto">
+    <div class="foto" data-revelar>
       <Picture
         src={foto}
         formats={['avif', 'webp']}
@@ -17,13 +17,15 @@ import { socias } from '../data/conteudo';
     </div>
 
     <div>
-      <p class="sobretitulo">Sócias</p>
-      <h2>Quem conduz o escritório</h2>
-      <p class="intro">A Arfox Sodré Advocacia tem sede em Cuiabá e é formada pelas sócias Fayrouz Arfox e Amanda Sodré Piona.</p>
+      <div data-revelar>
+        <p class="sobretitulo">Sócias</p>
+        <h2>Quem conduz o escritório</h2>
+        <p class="intro">A Arfox Sodré Advocacia tem sede em Cuiabá e é formada pelas sócias Fayrouz Arfox e Amanda Sodré Piona.</p>
+      </div>
 
       {
         socias.map((socia) => (
-          <article>
+          <article data-revelar>
             <h3>{socia.nome}</h3>
             <p class="papel">{socia.papel}</p>
             <p>{socia.texto}</p>

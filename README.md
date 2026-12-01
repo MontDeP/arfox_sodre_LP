@@ -25,6 +25,13 @@ npm run preview  # serve a versão gerada
 
 A nota e o total de avaliações são fixos (copiados em 01/12/2026), não se atualizam sozinhos.
 
+## Animações
+
+- Para um bloco surgir ao rolar a página, adicione o atributo `data-revelar` nele. O efeito está em
+  `src/layouts/Layout.astro` (quando) e `src/styles/global.css` (como).
+- O carrossel troca por esmaecimento; os tempos ficam no início do script de `src/components/Avaliacoes.astro`.
+- Em aparelhos que pedem menos movimento, os blocos só esmaecem, sem deslizar.
+
 ## Publicar na Vercel
 
 Em [vercel.com/new](https://vercel.com/new), importe este repositório e clique em **Deploy**.

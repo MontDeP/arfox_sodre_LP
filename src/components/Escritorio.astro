@@ -15,7 +15,7 @@ const detalhes = [
 
 <section class="faixa faixa--branca" id="escritorio">
   <div class="caixa">
-    <div class="cabecalho">
+    <div class="cabecalho" data-revelar>
       <p class="sobretitulo">O escritório</p>
       <h2>Um endereço em Cuiabá, atendimento onde você estiver</h2>
       <p>
@@ -25,7 +25,7 @@ const detalhes = [
     </div>
 
     <div class="galeria">
-      <div class="galeria__principal">
+      <div class="galeria__principal" data-revelar>
         <Picture
           src={equipe}
           formats={['avif', 'webp']}
@@ -36,7 +36,7 @@ const detalhes = [
       </div>
       {
         detalhes.map((foto) => (
-          <div class="galeria__detalhe">
+          <div class="galeria__detalhe" data-revelar>
             <Picture
               src={foto.src}
               formats={['avif', 'webp']}

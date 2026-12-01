@@ -7,7 +7,7 @@ const { endereco, instagram, whatsapp } = site;
 
 <section class="faixa faixa--areia" id="contato">
   <div class="caixa grade">
-    <div>
+    <div data-revelar>
       <p class="sobretitulo">Contato</p>
       <h2>Vamos conversar</h2>
       <p class="intro">Envie uma mensagem e combinamos o formato do atendimento: presencial ou on-line.</p>
@@ -31,6 +31,7 @@ const { endereco, instagram, whatsapp } = site;
     </div>
 
     <iframe
+      data-revelar
       src={mapa.incorporado}
       title="Mapa com a localização da Arfox Sodré Advocacia"
       loading="lazy"

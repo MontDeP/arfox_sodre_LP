@@ -18,12 +18,12 @@ import { site } from '../data/site';
       </p>
 
       <div class="abertura__acoes">
-        <BotaoWhatsApp />
+        <BotaoWhatsApp class="botao--claro" />
         <a class="botao botao--vazado" href="#areas">Conhecer as áreas</a>
       </div>
 
       <a class="selo" href="#avaliacoes">
-        <IconeGoogle tamanho={30} />
+        <span class="selo__icone"><IconeGoogle tamanho={28} /></span>
         <span>
           <span class="selo__linha"><strong>{site.google.nota}</strong> <Estrelas /></span>
           <span class="selo__texto">{site.google.total} avaliações no Google</span>
@@ -48,7 +48,23 @@ import { site } from '../data/site';
 <style>
   .abertura {
     padding-block: clamp(40px, 6vw, 88px);
-    background: linear-gradient(180deg, var(--creme) 55%, var(--areia));
+    background: var(--vinho);
+    color: var(--creme-suave);
+  }
+
+  .sobretitulo {
+    color: var(--dourado-claro);
+  }
+
+  .botao--vazado {
+    border-color: rgb(251 247 243 / 0.6);
+    color: var(--creme);
+  }
+
+  .botao--vazado:hover {
+    border-color: var(--creme);
+    background: var(--creme);
+    color: var(--vinho);
   }
 
   .abertura__grade {
@@ -58,6 +74,7 @@ import { site } from '../data/site';
   }
 
   h1 {
+    color: var(--creme);
     font-size: clamp(2.35rem, 4.4vw, 3.45rem);
   }
 
@@ -80,15 +97,26 @@ import { site } from '../data/site';
     gap: 14px;
     margin-top: 34px;
     padding-top: 22px;
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid rgb(251 247 243 / 0.22);
     text-decoration: none;
+  }
+
+  /* O "G" colorido precisa de fundo branco para ser lido. */
+  .selo__icone {
+    display: grid;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
   }
 
   .selo__linha {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--tinta);
+    color: var(--creme);
     line-height: 1.2;
   }
 
@@ -101,7 +129,7 @@ import { site } from '../data/site';
   .abertura__foto :global(img) {
     width: 100%;
     border-radius: var(--canto);
-    box-shadow: 0 24px 60px -32px rgb(82 45 44 / 0.55);
+    box-shadow: 0 28px 60px -28px rgb(0 0 0 / 0.55);
   }
 
   @media (min-width: 960px) {

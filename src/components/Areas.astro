@@ -6,7 +6,7 @@ import { areas } from '../data/conteudo';
 
 <section class="faixa" id="areas">
   <div class="caixa">
-    <div class="cabecalho">
+    <div class="cabecalho" data-revelar>
       <p class="sobretitulo">Áreas de atuação</p>
       <h2>Em que o escritório atua</h2>
     </div>
@@ -14,7 +14,7 @@ import { areas } from '../data/conteudo';
     <ul class="grade">
       {
         areas.map((area) => (
-          <li class="cartao" data-area>
+          <li class="cartao" data-area data-revelar>
             <IconeArea nome={area.icone} />
             <h3>{area.nome}</h3>
             <p>{area.resumo}</p>
@@ -28,7 +28,9 @@ import { areas } from '../data/conteudo';
       }
     </ul>
 
-    <BotaoWhatsApp />
+    <div data-revelar>
+      <BotaoWhatsApp />
+    </div>
   </div>
 </section>
 

@@ -7,7 +7,7 @@ import { site } from '../data/site';
 
 <section class="faixa" id="avaliacoes">
   <div class="caixa" data-carrossel>
-    <div class="resumo">
+    <div class="resumo" data-revelar>
       <div>
         <p class="sobretitulo">Avaliações</p>
         <h2>O que dizem no Google</h2>
@@ -41,14 +41,14 @@ import { site } from '../data/site';
       }
     </ul>
 
-    <div class="controles" data-controles hidden>
+    <div class="controles" data-controles data-revelar hidden>
       <button type="button" aria-label="Avaliação anterior" data-anterior>←</button>
       <div class="pontos" data-pontos></div>
       <button type="button" aria-label="Próxima avaliação" data-proximo>→</button>
       <button type="button" class="pausa" aria-pressed="false" data-pausa>Pausar</button>
     </div>
 
-    <p class="observacao">
+    <p class="observacao" data-revelar>
       Avaliações públicas selecionadas do Perfil da Empresa no Google. Cada experiência é individual e não representa
       promessa de resultado.
     </p>
@@ -65,20 +65,63 @@ import { site } from '../data/site';
     const pontos = achar('[data-pontos]');
     const pausa = achar<HTMLButtonElement>('[data-pausa]');
     const cartoes = Array.from(trilho.children) as HTMLElement[];
-    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const SAIDA = 320; // mesma duração da saída no CSS
+    const ENTRE_CARTOES = 130;
+    const INTERVALO = 6000;
 
     let pausado = false;
     let emUso = false;
     let visivel = false;
+    let destino: number | null = null; // página pedida enquanto os cartões ainda saem
+    let troca = 0;
+    let relogio = 0;
 
     const passo = () => cartoes[1].offsetLeft - cartoes[0].offsetLeft;
-    const paginas = () => Math.max(1, cartoes.length - Math.round(trilho.clientWidth / passo()) + 1);
-    const atual = () => Math.min(paginas() - 1, Math.round(trilho.scrollLeft / passo()));
+    const porTela = () => Math.max(1, Math.round(trilho.clientWidth / passo()));
+    const paginas = () => Math.max(1, cartoes.length - porTela() + 1);
+    const atual = () => destino ?? Math.min(paginas() - 1, Math.round(trilho.scrollLeft / passo()));
 
+    const apagar = () => {
+      for (const cartao of cartoes) {
+        cartao.style.removeProperty('--atraso');
+        cartao.classList.add('apagado');
+      }
+    };
+
+    // Os cartões da tela entram um depois do outro.
+    const acender = (inicio: number) => {
+      const quantos = porTela();
+      cartoes.forEach((cartao, i) => {
+        const ordem = i - inicio;
+        cartao.style.setProperty('--atraso', `${ordem >= 0 && ordem < quantos ? ordem * ENTRE_CARTOES : 0}ms`);
+        cartao.classList.remove('apagado');
+      });
+    };
+
+    const agendar = () => {
+      window.clearTimeout(relogio);
+      relogio = window.setTimeout(() => {
+        if (!pausado && !emUso && visivel && !document.hidden) irPara(atual() + 1);
+        else agendar();
+      }, INTERVALO);
+    };
+
+    // Troca por esmaecimento: os cartões saem, o trilho muda de posição e eles voltam.
     const irPara = (indice: number) => {
       const total = paginas();
-      const alvo = ((indice % total) + total) % total;
-      trilho.scrollTo({ left: alvo * passo(), behavior: reduzir.matches ? 'auto' : 'smooth' });
+      destino = ((indice % total) + total) % total;
+      window.clearTimeout(troca);
+      apagar();
+      marcar();
+      troca = window.setTimeout(() => {
+        const alvo = destino ?? 0;
+        trilho.scrollTo({ left: alvo * passo(), behavior: 'instant' });
+        destino = null;
+        acender(alvo);
+        marcar();
+      }, SAIDA);
+      agendar();
     };
 
     const marcar = () => {
@@ -100,8 +143,6 @@ import { site } from '../data/site';
     };
 
     controles.hidden = false;
-    // Sem avanço automático para quem pede menos movimento.
-    pausa.hidden = reduzir.matches;
 
     achar('[data-anterior]').addEventListener('click', () => irPara(atual() - 1));
     achar('[data-proximo]').addEventListener('click', () => irPara(atual() + 1));
@@ -118,12 +159,27 @@ import { site } from '../data/site';
     trilho.addEventListener('focusout', () => (emUso = false));
     trilho.addEventListener('scroll', marcar, { passive: true });
 
-    new IntersectionObserver(([entrada]) => (visivel = entrada.isIntersecting), { threshold: 0.4 }).observe(trilho);
+    // Vale sempre a notificação mais recente: várias podem chegar juntas.
+    new IntersectionObserver((entradas) => (visivel = entradas[entradas.length - 1].isIntersecting), {
+      threshold: 0.4,
+    }).observe(trilho);
     new ResizeObserver(montarPontos).observe(trilho);
 
-    window.setInterval(() => {
-      if (!pausado && !emUso && visivel && !reduzir.matches && !document.hidden) irPara(atual() + 1);
-    }, 6000);
+    // Primeira entrada na tela: os cartões surgem em sequência.
+    if (document.documentElement.classList.contains('revelar-ativo')) {
+      apagar();
+      new IntersectionObserver(
+        (entradas, observador) => {
+          if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+          observador.disconnect();
+          acender(atual());
+          agendar();
+        },
+        { threshold: 0.2 },
+      ).observe(trilho);
+    }
+
+    agendar();
   }
 </script>
 
@@ -195,6 +251,23 @@ import { site } from '../data/site';
     border-radius: 0 32px 0 0;
     background: var(--branco);
     scroll-snap-align: start;
+    transition:
+      opacity 0.7s ease var(--atraso, 0ms),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--atraso, 0ms);
+  }
+
+  li[data-review].apagado {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li[data-review].apagado {
+      transform: none;
+    }
   }
 
   .autor {
@@ -237,8 +310,7 @@ import { site } from '../data/site';
     margin-top: 28px;
   }
 
-  .controles[hidden],
-  .pausa[hidden] {
+  .controles[hidden] {
     display: none;
   }
 

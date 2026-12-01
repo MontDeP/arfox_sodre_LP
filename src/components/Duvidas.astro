@@ -4,14 +4,14 @@ import { duvidas } from '../data/conteudo';
 
 <section class="faixa" id="duvidas">
   <div class="caixa estreita">
-    <div class="cabecalho">
+    <div class="cabecalho" data-revelar>
       <p class="sobretitulo">Dúvidas frequentes</p>
       <h2>Antes de escrever para nós</h2>
     </div>
 
     {
       duvidas.map((item, i) => (
-        <details name="duvidas" open={i === 0}>
+        <details name="duvidas" open={i === 0} data-revelar>
           <summary>{item.pergunta}</summary>
           <p>{item.resposta}</p>
         </details>
@@ -64,5 +64,15 @@ import { duvidas } from '../data/conteudo';
 
   details p {
     padding-bottom: 24px;
+  }
+
+  details[open] p {
+    animation: surgir 0.5s ease;
+  }
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+    }
   }
 </style>

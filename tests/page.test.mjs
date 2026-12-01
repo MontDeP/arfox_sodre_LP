@@ -88,6 +88,77 @@ describe('conteúdo', () => {
   });
 });
 
+describe('animações de surgimento', () => {
+  const blocos = [
+    '#situacoes li',
+    '#areas [data-area]',
+    '#socias article',
+    '#atendimento li',
+    '#escritorio .galeria > div',
+    '#duvidas details',
+    '#contato iframe',
+  ];
+
+  it('marca os blocos de cada seção para surgir ao rolar', () => {
+    for (const seletor of blocos) {
+      const elementos = doc.querySelectorAll(seletor);
+      assert.ok(elementos.length > 0, `nada encontrado: ${seletor}`);
+      for (const el of elementos) assert.ok(el.hasAttribute('data-revelar'), `sem animação: ${seletor}`);
+    }
+  });
+
+  it('deixa a abertura e o topo visíveis de imediato', () => {
+    assert.equal(doc.querySelectorAll('header [data-revelar], #inicio [data-revelar]').length, 0);
+  });
+
+  it('só esconde o conteúdo quando o script está ativo', () => {
+    // Sem JavaScript a classe não é criada e tudo continua visível.
+    assert.ok(!doc.querySelector('html').classList.contains('revelar-ativo'));
+    const scripts = doc.querySelectorAll('script').map((s) => s.rawText);
+    assert.ok(scripts.some((codigo) => codigo.includes('revelar-ativo')));
+  });
+
+  it('não marca cartões do carrossel, que têm a própria transição', () => {
+    assert.equal(doc.querySelectorAll('[data-review][data-revelar]').length, 0);
+  });
+});
+
+describe('abertura e topo em bordô', () => {
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  const cor = (nome) => {
+    const achada = css.match(new RegExp(`--${nome}:\\s*#([0-9a-f]{6})`, 'i'));
+    assert.ok(achada, `cor não definida: --${nome}`);
+    return achada[1];
+  };
+  const luminancia = (hex) => {
+    const [r, g, b] = [0, 2, 4]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contraste = (a, b) => {
+    const [claro, escuro] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+    return (claro + 0.05) / (escuro + 0.05);
+  };
+
+  it('mantém contraste AA para todo texto sobre o bordô', () => {
+    for (const nome of ['creme', 'creme-suave', 'dourado-claro']) {
+      const razao = contraste(cor(nome), cor('vinho'));
+      assert.ok(razao >= 4.5, `--${nome} sobre --vinho: ${razao.toFixed(2)}`);
+    }
+  });
+
+  it('usa botão claro na abertura, para não sumir no fundo', () => {
+    assert.ok(doc.querySelector('#inicio a[href*="wa.me"]').classList.contains('botao--claro'));
+  });
+
+  it('tem as duas versões do logo no topo, com uma só descrita', () => {
+    const logos = doc.querySelectorAll('header img');
+    assert.equal(logos.length, 2);
+    assert.equal(logos.filter((img) => (img.getAttribute('alt') ?? '') !== '').length, 1);
+  });
+});
+
 describe('busca e acessibilidade', () => {
   it('tem título e descrição', () => {
     assert.ok(doc.querySelector('title').text.length > 10);

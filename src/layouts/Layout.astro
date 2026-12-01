@@ -50,8 +50,50 @@ const dadosEstruturados = {
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados)} />
+
+    <!-- Roda antes da primeira pintura, para os blocos não piscarem. -->
+    <script is:inline>
+      if ('IntersectionObserver' in window) document.documentElement.classList.add('revelar-ativo');
+    </script>
   </head>
   <body>
     <slot />
+
+    <script is:inline>
+      // Faz cada bloco marcado com data-revelar surgir quando entra na tela.
+      (() => {
+        if (!document.documentElement.classList.contains('revelar-ativo')) return;
+
+        const DURACAO = 900;
+        const ENTRE_BLOCOS = 110;
+        const ATRASO_MAXIMO = 550;
+
+        const mostrar = (bloco, atraso) => {
+          bloco.style.setProperty('--atraso', atraso + 'ms');
+          bloco.classList.add('visivel');
+          // Terminada a entrada, o bloco volta ao estilo normal dele.
+          setTimeout(() => {
+            bloco.removeAttribute('data-revelar');
+            bloco.classList.remove('visivel');
+            bloco.style.removeProperty('--atraso');
+          }, atraso + DURACAO + 250);
+        };
+
+        const observador = new IntersectionObserver(
+          (entradas) => {
+            let ordem = 0;
+            for (const entrada of entradas) {
+              const ficouParaTras = entrada.boundingClientRect.bottom < 0;
+              if (!entrada.isIntersecting && !ficouParaTras) continue;
+              observador.unobserve(entrada.target);
+              mostrar(entrada.target, ficouParaTras ? 0 : Math.min(ordem++ * ENTRE_BLOCOS, ATRASO_MAXIMO));
+            }
+          },
+          { rootMargin: '0px 0px -48px 0px' },
+        );
+
+        document.querySelectorAll('[data-revelar]').forEach((bloco) => observador.observe(bloco));
+      })();
+    </script>
   </body>
 </html>

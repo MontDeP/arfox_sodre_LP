@@ -9,6 +9,9 @@
   --linha: #e2d5ca;
   --tinta: #2e2220;
   --texto: #5a4843;
+  /* Textos sobre o bordô */
+  --creme-suave: #eaded4;
+  --dourado-claro: #d9bfa8;
 
   --titulo: 'Marcellus', 'Times New Roman', serif;
   --corpo: 'Figtree Variable', system-ui, sans-serif;
@@ -153,6 +156,18 @@ section {
   color: var(--creme);
 }
 
+/* Para usar sobre o bordô. */
+.botao--claro {
+  border-color: var(--creme);
+  background: var(--creme);
+  color: var(--vinho);
+}
+
+.botao--claro:hover {
+  border-color: #fff;
+  background: #fff;
+}
+
 .botao svg {
   flex: none;
   width: 19px;
@@ -168,12 +183,35 @@ section {
   white-space: nowrap;
 }
 
+/* Surgimento ao rolar. Só vale quando o script marcou o <html>. */
+@media screen {
+  .revelar-ativo [data-revelar] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  .revelar-ativo [data-revelar].visivel {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.9s ease var(--atraso, 0ms),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--atraso, 0ms);
+  }
+
+  /* Quem navega pelo teclado nunca foca algo invisível. */
+  .revelar-ativo [data-revelar]:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  * {
-    transition: none !important;
+  /* Com menos movimento fica só o esmaecimento, sem deslocamento. */
+  .revelar-ativo [data-revelar] {
+    transform: none;
   }
 }
