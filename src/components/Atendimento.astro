@@ -1,0 +1,63 @@
+---
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import { passos } from '../data/conteudo';
+---
+
+<section class="faixa faixa--areia" id="atendimento">
+  <div class="caixa">
+    <div class="cabecalho">
+      <p class="sobretitulo">Atendimento</p>
+      <h2>Como funciona, passo a passo</h2>
+    </div>
+
+    <ol>
+      {
+        passos.map((passo, i) => (
+          <li>
+            <span aria-hidden="true">{i + 1}</span>
+            <h3>{passo.titulo}</h3>
+            <p>{passo.texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <BotaoWhatsApp />
+  </div>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 36px;
+    margin: 0 0 44px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-top: 28px;
+    border-top: 1px solid var(--caramelo);
+  }
+
+  span {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 0 16px 0 0;
+    background: var(--vinho);
+    color: var(--creme);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  h3 {
+    margin: 8px 0 10px;
+  }
+</style>

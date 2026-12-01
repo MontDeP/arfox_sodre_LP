@@ -1,0 +1,308 @@
+---
+import Estrelas from './Estrelas.astro';
+import IconeGoogle from './IconeGoogle.astro';
+import { avaliacoes } from '../data/avaliacoes';
+import { site } from '../data/site';
+---
+
+<section class="faixa" id="avaliacoes">
+  <div class="caixa" data-carrossel>
+    <div class="resumo">
+      <div>
+        <p class="sobretitulo">Avaliações</p>
+        <h2>O que dizem no Google</h2>
+      </div>
+
+      <div class="nota">
+        <IconeGoogle tamanho={44} />
+        <strong>{site.google.nota}</strong>
+        <span>
+          <Estrelas tamanho={22} />
+          <a href={site.google.url} target="_blank" rel="noopener">{site.google.total} avaliações no Google</a>
+        </span>
+      </div>
+    </div>
+
+    <ul class="trilho" tabindex="0" aria-label="Avaliações de clientes no Google" data-trilho>
+      {
+        avaliacoes.map((avaliacao) => (
+          <li data-review>
+            <div class="autor">
+              <span class="inicial" aria-hidden="true">
+                {avaliacao.autor.charAt(0)}
+              </span>
+              <span class="autor__nome">{avaliacao.autor}</span>
+              <IconeGoogle tamanho={20} />
+            </div>
+            <Estrelas />
+            <blockquote>{avaliacao.texto}</blockquote>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="controles" data-controles hidden>
+      <button type="button" aria-label="Avaliação anterior" data-anterior>←</button>
+      <div class="pontos" data-pontos></div>
+      <button type="button" aria-label="Próxima avaliação" data-proximo>→</button>
+      <button type="button" class="pausa" aria-pressed="false" data-pausa>Pausar</button>
+    </div>
+
+    <p class="observacao">
+      Avaliações públicas selecionadas do Perfil da Empresa no Google. Cada experiência é individual e não representa
+      promessa de resultado.
+    </p>
+  </div>
+</section>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-carrossel]');
+
+  if (raiz) {
+    const achar = <T extends HTMLElement>(seletor: string) => raiz.querySelector<T>(seletor)!;
+    const trilho = achar('[data-trilho]');
+    const controles = achar('[data-controles]');
+    const pontos = achar('[data-pontos]');
+    const pausa = achar<HTMLButtonElement>('[data-pausa]');
+    const cartoes = Array.from(trilho.children) as HTMLElement[];
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let pausado = false;
+    let emUso = false;
+    let visivel = false;
+
+    const passo = () => cartoes[1].offsetLeft - cartoes[0].offsetLeft;
+    const paginas = () => Math.max(1, cartoes.length - Math.round(trilho.clientWidth / passo()) + 1);
+    const atual = () => Math.min(paginas() - 1, Math.round(trilho.scrollLeft / passo()));
+
+    const irPara = (indice: number) => {
+      const total = paginas();
+      const alvo = ((indice % total) + total) % total;
+      trilho.scrollTo({ left: alvo * passo(), behavior: reduzir.matches ? 'auto' : 'smooth' });
+    };
+
+    const marcar = () => {
+      const indice = atual();
+      Array.from(pontos.children).forEach((ponto, i) => ponto.setAttribute('aria-current', String(i === indice)));
+    };
+
+    const montarPontos = () => {
+      pontos.replaceChildren(
+        ...Array.from({ length: paginas() }, (_, i) => {
+          const ponto = document.createElement('button');
+          ponto.type = 'button';
+          ponto.setAttribute('aria-label', `Ir para a posição ${i + 1}`);
+          ponto.addEventListener('click', () => irPara(i));
+          return ponto;
+        }),
+      );
+      marcar();
+    };
+
+    controles.hidden = false;
+    // Sem avanço automático para quem pede menos movimento.
+    pausa.hidden = reduzir.matches;
+
+    achar('[data-anterior]').addEventListener('click', () => irPara(atual() - 1));
+    achar('[data-proximo]').addEventListener('click', () => irPara(atual() + 1));
+    pausa.addEventListener('click', () => {
+      pausado = !pausado;
+      pausa.setAttribute('aria-pressed', String(pausado));
+      pausa.textContent = pausado ? 'Continuar' : 'Pausar';
+    });
+
+    for (const [evento, valor] of [['pointerenter', true], ['pointerleave', false]] as const) {
+      trilho.addEventListener(evento, () => (emUso = valor));
+    }
+    trilho.addEventListener('focusin', () => (emUso = true));
+    trilho.addEventListener('focusout', () => (emUso = false));
+    trilho.addEventListener('scroll', marcar, { passive: true });
+
+    new IntersectionObserver(([entrada]) => (visivel = entrada.isIntersecting), { threshold: 0.4 }).observe(trilho);
+    new ResizeObserver(montarPontos).observe(trilho);
+
+    window.setInterval(() => {
+      if (!pausado && !emUso && visivel && !reduzir.matches && !document.hidden) irPara(atual() + 1);
+    }, 6000);
+  }
+</script>
+
+<style>
+  .resumo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  .nota {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nota strong {
+    color: var(--tinta);
+    font-family: var(--titulo);
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .nota a {
+    display: block;
+    font-size: 0.92rem;
+    text-underline-offset: 4px;
+  }
+
+  .trilho {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    gap: 20px;
+    margin: 0;
+    padding: 0 0 4px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .trilho::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .trilho {
+      grid-auto-columns: calc((100% - 20px) / 2);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .trilho {
+      grid-auto-columns: calc((100% - 40px) / 3);
+    }
+  }
+
+  li[data-review] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+    border: 1px solid var(--linha);
+    border-radius: 0 32px 0 0;
+    background: var(--branco);
+    scroll-snap-align: start;
+  }
+
+  .autor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .inicial {
+    display: grid;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--areia);
+    color: var(--vinho);
+    font-family: var(--titulo);
+    font-size: 1.2rem;
+  }
+
+  .autor__nome {
+    flex: 1;
+    color: var(--tinta);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  blockquote {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .controles[hidden],
+  .pausa[hidden] {
+    display: none;
+  }
+
+  .controles > button {
+    min-width: 46px;
+    height: 46px;
+    border: 1px solid var(--vinho);
+    border-radius: var(--canto-menor);
+    background: transparent;
+    color: var(--vinho);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .controles > button:hover {
+    background: var(--vinho);
+    color: var(--creme);
+  }
+
+  .controles > .pausa {
+    padding-inline: 16px;
+    border-color: var(--linha);
+    font-size: 0.85rem;
+  }
+
+  .pontos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pontos :global(button) {
+    width: 24px;
+    height: 24px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .pontos :global(button)::before {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d3bfae;
+    content: '';
+  }
+
+  .pontos :global(button[aria-current='true'])::before {
+    background: var(--vinho);
+  }
+
+  .observacao {
+    margin-top: 24px;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  /* No celular os pontos ganham uma linha própria, acima dos botões. */
+  @media (max-width: 639px) {
+    .pontos {
+      order: -1;
+      width: 100%;
+    }
+  }
+</style>

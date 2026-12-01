@@ -1,0 +1,118 @@
+---
+import { Picture } from 'astro:assets';
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import Estrelas from './Estrelas.astro';
+import IconeGoogle from './IconeGoogle.astro';
+import foto from '../assets/img/socias-recepcao.jpg';
+import { site } from '../data/site';
+---
+
+<section class="abertura" id="inicio">
+  <div class="caixa abertura__grade">
+    <div>
+      <p class="sobretitulo">Advocacia em Cuiabá/MT</p>
+      <h1>Orientação jurídica para decisões que pedem cuidado</h1>
+      <p class="abertura__apoio">
+        Atuação em Direito Médico e à Saúde, Consumidor, Sucessões, Contratos e direitos do Servidor Público, com
+        atendimento presencial e on-line.
+      </p>
+
+      <div class="abertura__acoes">
+        <BotaoWhatsApp />
+        <a class="botao botao--vazado" href="#areas">Conhecer as áreas</a>
+      </div>
+
+      <a class="selo" href="#avaliacoes">
+        <IconeGoogle tamanho={30} />
+        <span>
+          <span class="selo__linha"><strong>{site.google.nota}</strong> <Estrelas /></span>
+          <span class="selo__texto">{site.google.total} avaliações no Google</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="abertura__foto">
+      <Picture
+        src={foto}
+        formats={['avif', 'webp']}
+        widths={[480, 768, 1100, 1600]}
+        sizes="(min-width: 960px) 600px, 100vw"
+        alt="Duas advogadas em pé na recepção, ao lado do logotipo Arfox Sodré Advocacia"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .abertura {
+    padding-block: clamp(40px, 6vw, 88px);
+    background: linear-gradient(180deg, var(--creme) 55%, var(--areia));
+  }
+
+  .abertura__grade {
+    display: grid;
+    align-items: center;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  h1 {
+    font-size: clamp(2.35rem, 4.4vw, 3.45rem);
+  }
+
+  .abertura__apoio {
+    max-width: 33em;
+    margin-top: 22px;
+    font-size: 1.15rem;
+  }
+
+  .abertura__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 34px;
+    padding-top: 22px;
+    border-top: 1px solid var(--linha);
+    text-decoration: none;
+  }
+
+  .selo__linha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--tinta);
+    line-height: 1.2;
+  }
+
+  .selo__texto {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.9rem;
+  }
+
+  .abertura__foto :global(img) {
+    width: 100%;
+    border-radius: var(--canto);
+    box-shadow: 0 24px 60px -32px rgb(82 45 44 / 0.55);
+  }
+
+  @media (min-width: 960px) {
+    .abertura__grade {
+      grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .abertura__acoes :global(.botao) {
+      width: 100%;
+    }
+  }
+</style>

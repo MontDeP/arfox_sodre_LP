@@ -1,0 +1,16 @@
+---
+import IconeWhatsApp from './IconeWhatsApp.astro';
+import { linkWhatsApp } from '../data/site';
+
+interface Props {
+  rotulo?: string;
+  class?: string;
+}
+
+const { rotulo = 'Conversar pelo WhatsApp', class: classe } = Astro.props;
+---
+
+<a class:list={['botao', classe]} href={linkWhatsApp} target="_blank" rel="noopener">
+  <IconeWhatsApp />
+  {rotulo}
+</a>

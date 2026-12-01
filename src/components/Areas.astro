@@ -1,0 +1,84 @@
+---
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import IconeArea from './IconeArea.astro';
+import { areas } from '../data/conteudo';
+---
+
+<section class="faixa" id="areas">
+  <div class="caixa">
+    <div class="cabecalho">
+      <p class="sobretitulo">Áreas de atuação</p>
+      <h2>Em que o escritório atua</h2>
+    </div>
+
+    <ul class="grade">
+      {
+        areas.map((area) => (
+          <li class="cartao" data-area>
+            <IconeArea nome={area.icone} />
+            <h3>{area.nome}</h3>
+            <p>{area.resumo}</p>
+            <ul class="temas">
+              {area.temas.map((tema) => (
+                <li>{tema}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <BotaoWhatsApp />
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 20px;
+    margin: 0 0 40px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 34px 30px;
+    border: 1px solid var(--linha);
+    border-radius: 0 40px 0 0;
+    background: var(--branco);
+    color: var(--texto);
+  }
+
+  .cartao :global(svg) {
+    color: var(--caramelo);
+  }
+
+  .temas {
+    margin: auto 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--linha);
+    list-style: none;
+  }
+
+  .temas li {
+    position: relative;
+    padding: 3px 0 3px 18px;
+    color: var(--tinta);
+    font-size: 0.95rem;
+  }
+
+  .temas li::before {
+    position: absolute;
+    top: 0.85em;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 0 4px 0 0;
+    background: var(--caramelo);
+    content: '';
+  }
+</style>

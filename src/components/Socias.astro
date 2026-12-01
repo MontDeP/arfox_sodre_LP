@@ -1,0 +1,78 @@
+---
+import { Picture } from 'astro:assets';
+import foto from '../assets/img/socias-sentadas.jpg';
+import { socias } from '../data/conteudo';
+---
+
+<section class="faixa faixa--branca" id="socias">
+  <div class="caixa grade">
+    <div class="foto">
+      <Picture
+        src={foto}
+        formats={['avif', 'webp']}
+        widths={[400, 600, 900, 1100]}
+        sizes="(min-width: 900px) 470px, 100vw"
+        alt="Duas advogadas sentadas na recepção do escritório, conversando"
+      />
+    </div>
+
+    <div>
+      <p class="sobretitulo">Sócias</p>
+      <h2>Quem conduz o escritório</h2>
+      <p class="intro">A Arfox Sodré Advocacia tem sede em Cuiabá e é formada pelas sócias Fayrouz Arfox e Amanda Sodré Piona.</p>
+
+      {
+        socias.map((socia) => (
+          <article>
+            <h3>{socia.nome}</h3>
+            <p class="papel">{socia.papel}</p>
+            <p>{socia.texto}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    align-items: center;
+    gap: clamp(32px, 6vw, 80px);
+  }
+
+  .foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--canto);
+    object-fit: cover;
+  }
+
+  .intro {
+    margin: 18px 0 8px;
+  }
+
+  article {
+    padding-block: 24px;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  article:last-child {
+    border-bottom: 0;
+  }
+
+  .papel {
+    margin: 4px 0 8px;
+    color: var(--terracota);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 900px) {
+    .grade {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import '@fontsource/marcellus/400.css';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const imagemSocial = new URL('/og.jpg', Astro.site).href;
+
+const dadosEstruturados = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: site.nome,
+  description: site.descricao,
+  url: canonica,
+  image: imagemSocial,
+  telephone: `+${site.whatsapp.numero}`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${site.endereco.rua}, ${site.endereco.predio}`,
+    addressLocality: site.endereco.cidade,
+    addressRegion: site.endereco.uf,
+    postalCode: site.endereco.cep,
+    addressCountry: 'BR',
+  },
+  areaServed: 'BR',
+  sameAs: [site.instagram.url],
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.titulo}</title>
+    <meta name="description" content={site.descricao} />
+    <meta name="robots" content={site.indexar ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="theme-color" content="#522d2c" />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={site.titulo} />
+    <meta property="og:description" content={site.descricao} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagemSocial} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

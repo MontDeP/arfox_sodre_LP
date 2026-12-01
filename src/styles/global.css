@@ -1,0 +1,179 @@
+:root {
+  --vinho: #522d2c;
+  --vinho-escuro: #3d2120;
+  --terracota: #775044;
+  --caramelo: #a28064;
+  --creme: #fbf7f3;
+  --areia: #f1e9e2;
+  --branco: #fffdfb;
+  --linha: #e2d5ca;
+  --tinta: #2e2220;
+  --texto: #5a4843;
+
+  --titulo: 'Marcellus', 'Times New Roman', serif;
+  --corpo: 'Figtree Variable', system-ui, sans-serif;
+
+  --largura: 1160px;
+  --margem: clamp(20px, 5vw, 40px);
+  --respiro: clamp(64px, 9vw, 120px);
+  /* Um canto arredondado, como no símbolo do logo. */
+  --canto: 0 56px 0 0;
+  --canto-menor: 0 18px 0 0;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--texto);
+  font-family: var(--corpo);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--vinho);
+  font-family: var(--titulo);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--caramelo);
+  outline-offset: 3px;
+}
+
+section {
+  scroll-margin-top: 80px;
+}
+
+.faixa {
+  padding-block: var(--respiro);
+}
+
+.faixa--areia {
+  background: var(--areia);
+}
+
+.faixa--branca {
+  background: var(--branco);
+}
+
+.caixa {
+  width: min(100% - 2 * var(--margem), var(--largura));
+  margin-inline: auto;
+}
+
+.sobretitulo {
+  margin-bottom: 14px;
+  color: var(--terracota);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.cabecalho {
+  max-width: 640px;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.cabecalho > p:last-child {
+  margin-top: 16px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border: 1px solid var(--vinho);
+  border-radius: var(--canto-menor);
+  background: var(--vinho);
+  color: var(--creme);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.botao:hover {
+  background: var(--vinho-escuro);
+}
+
+.botao--vazado {
+  background: transparent;
+  color: var(--vinho);
+}
+
+.botao--vazado:hover {
+  background: var(--vinho);
+  color: var(--creme);
+}
+
+.botao svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}

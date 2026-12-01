@@ -1,0 +1,91 @@
+---
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import { linkWhatsApp, mapa, site } from '../data/site';
+
+const { endereco, instagram, whatsapp } = site;
+---
+
+<section class="faixa faixa--areia" id="contato">
+  <div class="caixa grade">
+    <div>
+      <p class="sobretitulo">Contato</p>
+      <h2>Vamos conversar</h2>
+      <p class="intro">Envie uma mensagem e combinamos o formato do atendimento: presencial ou on-line.</p>
+
+      <dl>
+        <dt>WhatsApp</dt>
+        <dd><a href={linkWhatsApp} target="_blank" rel="noopener">{whatsapp.exibicao}</a></dd>
+
+        <dt>Endereço</dt>
+        <dd>
+          {endereco.rua}, {endereco.predio}<br />
+          {endereco.bairro}, {endereco.cidade}/{endereco.uf} · <span class="inteiro">CEP {endereco.cep}</span><br />
+          <a href={mapa.rota} target="_blank" rel="noopener">Como chegar</a>
+        </dd>
+
+        <dt>Instagram</dt>
+        <dd><a href={instagram.url} target="_blank" rel="noopener">{instagram.usuario}</a></dd>
+      </dl>
+
+      <BotaoWhatsApp />
+    </div>
+
+    <iframe
+      src={mapa.incorporado}
+      title="Mapa com a localização da Arfox Sodré Advocacia"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .intro {
+    margin-top: 16px;
+  }
+
+  dl {
+    margin: 28px 0 32px;
+  }
+
+  dt {
+    margin-top: 18px;
+    color: var(--terracota);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    color: var(--tinta);
+  }
+
+  dd a {
+    text-underline-offset: 4px;
+  }
+
+  .inteiro {
+    white-space: nowrap;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border: 0;
+    border-radius: var(--canto);
+    filter: sepia(0.18) saturate(0.85);
+  }
+
+  @media (min-width: 900px) {
+    .grade {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import IconeWhatsApp from './IconeWhatsApp.astro';
+import { linkWhatsApp } from '../data/site';
+---
+
+<a data-float href={linkWhatsApp} target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp">
+  <IconeWhatsApp />
+</a>
+
+<style>
+  a {
+    position: fixed;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 30;
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    border-radius: 50%;
+    background: #1faf55;
+    box-shadow: 0 10px 28px -8px rgb(0 0 0 / 0.4);
+    color: #fff;
+  }
+
+  a :global(svg) {
+    width: 30px;
+    height: 30px;
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import { Picture } from 'astro:assets';
+import equipe from '../assets/img/equipe-reuniao.jpg';
+import biblioteca from '../assets/img/retrato-biblioteca.jpg';
+import recepcao from '../assets/img/retrato-recepcao.jpg';
+import predio from '../assets/img/predio.jpg';
+import { site } from '../data/site';
+
+const detalhes = [
+  { src: biblioteca, alt: 'Advogada do escritório em frente à estante de livros', larguras: [300, 520, 760] },
+  { src: recepcao, alt: 'Advogada do escritório diante do letreiro Arfox Sodré', larguras: [300, 520, 747] },
+  { src: predio, alt: 'Fachada do Edifício American Business, em Cuiabá', larguras: [322] },
+];
+---
+
+<section class="faixa faixa--branca" id="escritorio">
+  <div class="caixa">
+    <div class="cabecalho">
+      <p class="sobretitulo">O escritório</p>
+      <h2>Um endereço em Cuiabá, atendimento onde você estiver</h2>
+      <p>
+        A sede fica no {site.endereco.predio}, no {site.endereco.bairro}. Quem está em outra cidade pode ser atendido
+        on-line.
+      </p>
+    </div>
+
+    <div class="galeria">
+      <div class="galeria__principal">
+        <Picture
+          src={equipe}
+          formats={['avif', 'webp']}
+          widths={[480, 768, 1100, 1600]}
+          sizes="(min-width: 1200px) 1160px, 100vw"
+          alt="Equipe reunida à mesa na sala de reunião do escritório"
+        />
+      </div>
+      {
+        detalhes.map((foto) => (
+          <div class="galeria__detalhe">
+            <Picture
+              src={foto.src}
+              formats={['avif', 'webp']}
+              widths={foto.larguras}
+              sizes="(min-width: 700px) 380px, 100vw"
+              alt={foto.alt}
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .galeria {
+    display: grid;
+    gap: 16px;
+  }
+
+  .galeria :global(img) {
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .galeria__principal :global(img) {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--canto);
+  }
+
+  .galeria__detalhe :global(img) {
+    aspect-ratio: 3 / 4;
+    object-position: center top;
+  }
+
+  @media (min-width: 700px) {
+    .galeria {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .galeria__principal {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

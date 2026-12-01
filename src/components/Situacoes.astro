@@ -1,0 +1,57 @@
+---
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import { situacoes } from '../data/conteudo';
+---
+
+<section class="faixa faixa--areia" id="situacoes">
+  <div class="caixa">
+    <div class="cabecalho">
+      <p class="sobretitulo">Quando procurar orientação</p>
+      <h2>Alguns temas do dia a dia do escritório</h2>
+    </div>
+
+    <ol>
+      {
+        situacoes.map((texto, i) => (
+          <li>
+            <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <p>{texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <BotaoWhatsApp />
+  </div>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    column-gap: 56px;
+    margin: 0 0 40px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    padding-block: 22px;
+    border-top: 1px solid #d6c4b4;
+  }
+
+  span {
+    color: var(--terracota);
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  li p {
+    color: var(--tinta);
+    font-size: 1.1rem;
+  }
+</style>

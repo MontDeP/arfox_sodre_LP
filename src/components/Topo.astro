@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import BotaoWhatsApp from './BotaoWhatsApp.astro';
+import logo from '../assets/img/logo.png';
+import { menu } from '../data/conteudo';
+---
+
+<header class="topo">
+  <div class="caixa topo__linha">
+    <a class="topo__marca" href="#inicio">
+      <Image src={logo} alt="Arfox Sodré Advocacia, voltar ao início" width={212} densities={[1, 2]} loading="eager" />
+    </a>
+
+    <button class="topo__botao-menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-botao>
+      <span aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <nav class="topo__menu" id="menu" aria-label="Seções da página" data-menu>
+      <ul>
+        {menu.map((item) => <li><a href={item.href}>{item.rotulo}</a></li>)}
+      </ul>
+      <BotaoWhatsApp rotulo="WhatsApp" class="topo__cta" />
+    </nav>
+  </div>
+</header>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-menu-botao]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  const alternar = (aberto: boolean) => {
+    botao?.setAttribute('aria-expanded', String(aberto));
+    menu?.classList.toggle('aberto', aberto);
+  };
+
+  botao?.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
+  menu?.addEventListener('click', (evento) => {
+    if ((evento.target as HTMLElement).closest('a')) alternar(false);
+  });
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') alternar(false);
+  });
+</script>
+
+<style>
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--linha);
+    background: rgb(251 247 243 / 0.94);
+    backdrop-filter: blur(10px);
+  }
+
+  .topo__linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 76px;
+    gap: 24px;
+  }
+
+  .topo__marca img {
+    width: 212px;
+    height: auto;
+  }
+
+  .topo__menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  ul {
+    display: flex;
+    gap: 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul a {
+    color: var(--tinta);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  ul a:hover {
+    color: var(--terracota);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .topo__menu :global(.topo__cta) {
+    min-height: 44px;
+    padding: 8px 20px;
+  }
+
+  .topo__botao-menu {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--linha);
+    border-radius: var(--canto-menor);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .topo__botao-menu span[aria-hidden],
+  .topo__botao-menu span[aria-hidden]::before,
+  .topo__botao-menu span[aria-hidden]::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    margin-inline: auto;
+    background: var(--vinho);
+    content: '';
+  }
+
+  .topo__botao-menu span[aria-hidden]::before {
+    transform: translateY(-6px);
+  }
+
+  .topo__botao-menu span[aria-hidden]::after {
+    transform: translateY(4px);
+  }
+
+  @media (max-width: 1080px) {
+    .topo__botao-menu {
+      display: block;
+    }
+
+    .topo__menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+      padding: 12px var(--margem) 24px;
+      border-bottom: 1px solid var(--linha);
+      background: var(--creme);
+    }
+
+    .topo__menu.aberto {
+      display: flex;
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    ul a {
+      display: block;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--linha);
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .topo__marca img {
+      width: 176px;
+    }
+  }
+</style>
